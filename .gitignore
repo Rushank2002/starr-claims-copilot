@@ -7,3 +7,8 @@ __pycache__/
 backend/data/
 .pytest_cache/
 *.log
+
+# local-only env files (e.g. the Neon connection string) and database dumps
+.env.*
+!.env.example
+*.dump

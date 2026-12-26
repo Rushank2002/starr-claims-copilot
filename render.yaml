@@ -1,0 +1,36 @@
+# Render Blueprint: one free Docker web service. The database is Neon (Render's free Postgres expires after 30 days).
+# Values marked sync: false are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: starr-claims-copilot
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORE_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: EVAL_HOOK_ENABLED
+        value: "true"
+      - key: EXTRACTION_MODE
+        value: ocr_first
+      - key: RUN_WORKER
+        value: "true"
+      # 512 MB of RAM on the free plan: one claim at a time
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: CORS_ORIGINS
+        value: "*"
