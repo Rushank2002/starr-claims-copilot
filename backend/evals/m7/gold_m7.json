@@ -1,0 +1,146 @@
+[
+  {
+    "claim_id": "M7C01",
+    "decision": "partial",
+    "payable_amount": 23360,
+    "claim_type": "daycare",
+    "fraud_flags": [],
+    "patient_name": "Geeta Saxena",
+    "admission_date": "2027-01-12",
+    "discharge_date": "2027-01-12",
+    "diagnosis": "Senile cataract, right eye",
+    "total_billed": 29500,
+    "network": true,
+    "before": {
+      "decision": "partial",
+      "payable_amount": 20694
+    },
+    "why": "Day-care (text and same date): no 4.1/4.2. 29,500 - 300 (5.1) = 29,200; under the 30,000 cataract sub-limit; Senior 20% co-pay -> 23,360. Old rules: room 6,000 vs 5,000 cap, 5/6 on room, surgeon, OT -> 25,867, then 20% -> 20,694."
+  },
+  {
+    "claim_id": "M7C02",
+    "decision": "approve",
+    "payable_amount": 29000,
+    "claim_type": "daycare",
+    "fraud_flags": [],
+    "patient_name": "Anita Joshi",
+    "admission_date": "2027-01-08",
+    "discharge_date": "2027-01-08",
+    "diagnosis": "Chronic kidney disease stage 5",
+    "total_billed": 29500,
+    "network": true,
+    "before": {
+      "decision": "partial",
+      "payable_amount": 17000
+    },
+    "why": "Day-care by same date only (summary does not say day care). Only attendant charges (5.1) deducted: 500 of 29,500 = 1.7% -> approve. Old rules: room 15,000 vs 6,000, proportion 0.4."
+  },
+  {
+    "claim_id": "M7C03",
+    "decision": "partial",
+    "payable_amount": 40375,
+    "claim_type": "inpatient",
+    "fraud_flags": [],
+    "patient_name": "Kavita Saxena",
+    "admission_date": "2027-01-05",
+    "discharge_date": "2027-01-08",
+    "diagnosis": "Dengue fever",
+    "total_billed": 48000,
+    "network": false,
+    "before": {
+      "decision": "approve",
+      "payable_amount": 47500
+    },
+    "why": "Inpatient, room 8,000 within 1% of SI (10,000). 48,000 - 500 = 47,500, non-network 15% -> 40,375."
+  },
+  {
+    "claim_id": "M7C04",
+    "decision": "partial",
+    "payable_amount": 32900,
+    "claim_type": "daycare",
+    "fraud_flags": [],
+    "patient_name": "Arvind Kulkarni",
+    "admission_date": "2027-01-20",
+    "discharge_date": "2027-01-20",
+    "diagnosis": "Carcinoma colon",
+    "total_billed": 47300,
+    "network": false,
+    "before": {
+      "decision": "partial",
+      "payable_amount": 37600
+    },
+    "why": "Day-care + non-network. 47,300 - 300 = 47,000; co-pay 20% + 15% = 35%, capped at 30% -> 32,900."
+  },
+  {
+    "claim_id": "M7C05",
+    "decision": "partial",
+    "payable_amount": 35000,
+    "claim_type": "inpatient",
+    "fraud_flags": [],
+    "patient_name": "Lalitha Joshi",
+    "admission_date": "2027-01-10",
+    "discharge_date": "2027-01-14",
+    "diagnosis": "Pneumonia",
+    "total_billed": 50000,
+    "network": false,
+    "before": {
+      "decision": "partial",
+      "payable_amount": 40000
+    },
+    "why": "The brief's example: Senior, non-network, 50,000 after deductions; 20% + 15% capped at 30% -> 35,000."
+  },
+  {
+    "claim_id": "M7C06",
+    "decision": "partial",
+    "payable_amount": 28500,
+    "claim_type": "daycare",
+    "fraud_flags": [],
+    "patient_name": "Sunita Pillai",
+    "admission_date": "2027-02-03",
+    "discharge_date": "2027-02-04",
+    "diagnosis": "Right renal calculus",
+    "total_billed": 38200,
+    "network": false,
+    "before": {
+      "decision": "partial",
+      "payable_amount": 19350
+    },
+    "why": "Day-care by text across midnight + non-network + Smart age 66: 38,200 - 200 = 38,000; 10% + 15% = 25% -> 28,500. Kidney stones: 24-month wait met (cover since 2022)."
+  },
+  {
+    "claim_id": "M7C07",
+    "decision": "partial",
+    "payable_amount": 20142,
+    "claim_type": "inpatient",
+    "fraud_flags": [],
+    "patient_name": "Geeta Menon",
+    "admission_date": "2026-12-31",
+    "discharge_date": "2026-12-31",
+    "diagnosis": "Chronic tonsillitis",
+    "total_billed": 27200,
+    "network": false,
+    "before": {
+      "decision": "partial",
+      "payable_amount": 20142
+    },
+    "why": "Cut-off: admitted 31 Dec 2026, so the old rules apply even though it is same-day, says day care and is non-network: inpatient, room 7,000 vs 5,000 cap, proportion 5/7, no 15% co-pay -> 20,142."
+  },
+  {
+    "claim_id": "M7C08",
+    "decision": "reject",
+    "payable_amount": 0,
+    "claim_type": "daycare",
+    "fraud_flags": [],
+    "patient_name": "Arvind Rao",
+    "admission_date": "2027-01-22",
+    "discharge_date": "2027-01-22",
+    "diagnosis": "Cataract, left eye",
+    "total_billed": 33500,
+    "network": true,
+    "before": {
+      "decision": "reject",
+      "payable_amount": 0
+    },
+    "why": "Day-care does not lift waiting periods: cataract needs 24 months, cover started 27 Jan 2026 (3.2)."
+  }
+]

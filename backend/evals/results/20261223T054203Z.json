@@ -1,0 +1,217 @@
+{
+  "label": "smoke 3 claims qwen",
+  "metrics": {
+    "n_claims": 3,
+    "field_f1": {
+      "patient_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "admission_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "discharge_date": {
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667
+      },
+      "diagnosis": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "total_billed": {
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667
+      }
+    },
+    "field_f1_micro": {
+      "precision": 0.867,
+      "recall": 0.867,
+      "f1": 0.867
+    },
+    "decision_accuracy": 0.667,
+    "decision_confusion": {
+      "partial->query": 1,
+      "query->query": 2
+    },
+    "payable_mae_inr": 0.0,
+    "payable_exact_rate": 1.0,
+    "payable_within_1pct_rate": 1.0,
+    "fraud_flags": {
+      "tp": 2,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.4,
+      "recall": 1.0
+    },
+    "cost_inr_per_claim": {
+      "avg": 0.1619,
+      "max": 0.2006
+    },
+    "latency_ms_per_step": {
+      "adjudicate": {
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "classify": {
+        "p50": 1391.0,
+        "p90": 1578.0
+      },
+      "consolidate": {
+        "p50": 15.0,
+        "p90": 16.0
+      },
+      "core_policy": {
+        "p50": 6062.0,
+        "p90": 10515.0
+      },
+      "extract": {
+        "p50": 18484.0,
+        "p90": 24187.0
+      },
+      "fraud": {
+        "p50": 15.0,
+        "p90": 15.0
+      },
+      "ocr": {
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "render": {
+        "p50": 15.0,
+        "p90": 16.0
+      },
+      "total": {
+        "p50": 23438.0,
+        "p90": 36390.0
+      }
+    }
+  },
+  "per_claim": [
+    {
+      "claim_id": "CLM003",
+      "gold_decision": "partial",
+      "gold_payable": 83767,
+      "patient_name": {
+        "pred": "Venkat Pillai",
+        "gold": "Venkat Pillai",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2026-11-21",
+        "gold": "2026-11-21",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2026-11-27",
+        "gold": "2026-11-27",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Dengue fever",
+        "gold": "Dengue fever",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 139300.0,
+        "gold": 139300,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 83767.0,
+      "payable_error": 0.0,
+      "flags_expected": [],
+      "flags_got": [
+        "duplicate_bill"
+      ]
+    },
+    {
+      "claim_id": "CLM008",
+      "gold_decision": "query",
+      "gold_payable": 43743,
+      "patient_name": {
+        "pred": "Arvind Rao",
+        "gold": "Arvind Rao",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2026-11-17",
+        "gold": "2026-11-17",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2026-11-22",
+        "gold": "2026-11-22",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Dengue fever",
+        "gold": "Dengue fever",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 97250.0,
+        "gold": 57250,
+        "ok": false
+      },
+      "decision": "query",
+      "decision_ok": true,
+      "payable": 43743.0,
+      "payable_error": 0.0,
+      "flags_expected": [
+        "total_mismatch"
+      ],
+      "flags_got": [
+        "duplicate_bill",
+        "total_mismatch"
+      ]
+    },
+    {
+      "claim_id": "CLM016",
+      "gold_decision": "query",
+      "gold_payable": 40000,
+      "patient_name": {
+        "pred": "Anita Bhatt",
+        "gold": "Anita Bhatt",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2026-10-16",
+        "gold": "2026-10-16",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2026-10-14",
+        "gold": "2026-10-17",
+        "ok": false
+      },
+      "diagnosis": {
+        "pred": "Cataract",
+        "gold": "Cataract",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 139250.0,
+        "gold": 139250,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": true,
+      "payable": 40000.0,
+      "payable_error": 0.0,
+      "flags_expected": [
+        "impossible_dates"
+      ],
+      "flags_got": [
+        "duplicate_bill",
+        "impossible_dates"
+      ]
+    }
+  ]
+}

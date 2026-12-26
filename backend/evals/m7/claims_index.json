@@ -1,0 +1,82 @@
+[
+  {
+    "claim_id": "M7C01",
+    "policy_number": "STH2400962",
+    "network": true,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  },
+  {
+    "claim_id": "M7C02",
+    "policy_number": "STH2401591",
+    "network": true,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  },
+  {
+    "claim_id": "M7C03",
+    "policy_number": "STH2400518",
+    "network": false,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  },
+  {
+    "claim_id": "M7C04",
+    "policy_number": "STH2402664",
+    "network": false,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  },
+  {
+    "claim_id": "M7C05",
+    "policy_number": "STH2400814",
+    "network": false,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  },
+  {
+    "claim_id": "M7C06",
+    "policy_number": "STH2400407",
+    "network": false,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  },
+  {
+    "claim_id": "M7C07",
+    "policy_number": "STH2400074",
+    "network": false,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  },
+  {
+    "claim_id": "M7C08",
+    "policy_number": "STH2402812",
+    "network": true,
+    "files": [
+      "scan_01.pdf",
+      "scan_02.pdf",
+      "scan_03.pdf"
+    ]
+  }
+]

@@ -1,0 +1,423 @@
+{
+  "label": "[m7] before: v1.1.0 behaviour (old rules, future dates flagged)",
+  "metrics": {
+    "n_claims": 8,
+    "field_f1": {
+      "patient_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "admission_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "discharge_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "diagnosis": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "total_billed": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "field_f1_micro": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "decision_accuracy": 0.0,
+    "decision_confusion": {
+      "approve->query": 1,
+      "partial->query": 6,
+      "reject->query": 1
+    },
+    "payable_mae_inr": 5080.12,
+    "payable_exact_rate": 0.25,
+    "payable_within_1pct_rate": 0.25,
+    "fraud_flags": {
+      "tp": 0,
+      "fp": 8,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null
+    },
+    "claim_type_accuracy": 0.375,
+    "cost_inr_per_claim": {
+      "avg": 0.015,
+      "max": 0.0636
+    },
+    "latency_ms_per_step": {
+      "adjudicate": {
+        "p50": 16.0,
+        "p90": 16.0
+      },
+      "classify": {
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "consolidate": {
+        "p50": 141.0,
+        "p90": 171.0
+      },
+      "core_policy": {
+        "p50": 7640.0,
+        "p90": 10812.0
+      },
+      "extract": {
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "fraud": {
+        "p50": 79.0,
+        "p90": 94.0
+      },
+      "ocr": {
+        "p50": 1234.0,
+        "p90": 2125.0
+      },
+      "render": {
+        "p50": 203.0,
+        "p90": 672.0
+      },
+      "total": {
+        "p50": 125.0,
+        "p90": 172.0
+      },
+      "verify": {
+        "p50": 20031.0,
+        "p90": 52797.0
+      }
+    }
+  },
+  "per_claim": [
+    {
+      "claim_id": "M7C01",
+      "gold_decision": "partial",
+      "gold_payable": 23360,
+      "patient_name": {
+        "pred": "Geeta Saxena",
+        "gold": "Geeta Saxena",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2027-01-12",
+        "gold": "2027-01-12",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2027-01-12",
+        "gold": "2027-01-12",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Senile cataract, right eye",
+        "gold": "Senile cataract, right eye",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 29500.0,
+        "gold": 29500,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 20694.0,
+      "payable_error": 2666.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "daycare",
+      "claim_type": "inpatient"
+    },
+    {
+      "claim_id": "M7C02",
+      "gold_decision": "approve",
+      "gold_payable": 29000,
+      "patient_name": {
+        "pred": "Anita Joshi",
+        "gold": "Anita Joshi",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2027-01-08",
+        "gold": "2027-01-08",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2027-01-08",
+        "gold": "2027-01-08",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Chronic kidney disease stage 5",
+        "gold": "Chronic kidney disease stage 5",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 29500.0,
+        "gold": 29500,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 17000.0,
+      "payable_error": 12000.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "daycare",
+      "claim_type": "inpatient"
+    },
+    {
+      "claim_id": "M7C03",
+      "gold_decision": "partial",
+      "gold_payable": 40375,
+      "patient_name": {
+        "pred": "Kavita Saxena",
+        "gold": "Kavita Saxena",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2027-01-05",
+        "gold": "2027-01-05",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2027-01-08",
+        "gold": "2027-01-08",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Dengue fever",
+        "gold": "Dengue fever",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 48000.0,
+        "gold": 48000,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 47500.0,
+      "payable_error": 7125.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "inpatient",
+      "claim_type": "inpatient"
+    },
+    {
+      "claim_id": "M7C04",
+      "gold_decision": "partial",
+      "gold_payable": 32900,
+      "patient_name": {
+        "pred": "Arvind Kulkarni",
+        "gold": "Arvind Kulkarni",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2027-01-20",
+        "gold": "2027-01-20",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2027-01-20",
+        "gold": "2027-01-20",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Carcinoma colon",
+        "gold": "Carcinoma colon",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 47300.0,
+        "gold": 47300,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 37600.0,
+      "payable_error": 4700.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "daycare",
+      "claim_type": "inpatient"
+    },
+    {
+      "claim_id": "M7C05",
+      "gold_decision": "partial",
+      "gold_payable": 35000,
+      "patient_name": {
+        "pred": "Lalitha Joshi",
+        "gold": "Lalitha Joshi",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2027-01-10",
+        "gold": "2027-01-10",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2027-01-14",
+        "gold": "2027-01-14",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Pneumonia",
+        "gold": "Pneumonia",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 50000.0,
+        "gold": 50000,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 40000.0,
+      "payable_error": 5000.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "inpatient",
+      "claim_type": "inpatient"
+    },
+    {
+      "claim_id": "M7C06",
+      "gold_decision": "partial",
+      "gold_payable": 28500,
+      "patient_name": {
+        "pred": "Sunita Pillai",
+        "gold": "Sunita Pillai",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2027-02-03",
+        "gold": "2027-02-03",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2027-02-04",
+        "gold": "2027-02-04",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Right renal calculus",
+        "gold": "Right renal calculus",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 38200.0,
+        "gold": 38200,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 19350.0,
+      "payable_error": 9150.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "daycare",
+      "claim_type": "inpatient"
+    },
+    {
+      "claim_id": "M7C07",
+      "gold_decision": "partial",
+      "gold_payable": 20142,
+      "patient_name": {
+        "pred": "Geeta Menon",
+        "gold": "Geeta Menon",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2026-12-31",
+        "gold": "2026-12-31",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2026-12-31",
+        "gold": "2026-12-31",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Chronic tonsillitis",
+        "gold": "Chronic tonsillitis",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 27200.0,
+        "gold": 27200,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 20142.0,
+      "payable_error": 0.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "inpatient",
+      "claim_type": "inpatient"
+    },
+    {
+      "claim_id": "M7C08",
+      "gold_decision": "reject",
+      "gold_payable": 0,
+      "patient_name": {
+        "pred": "Arvind Rao",
+        "gold": "Arvind Rao",
+        "ok": true
+      },
+      "admission_date": {
+        "pred": "2027-01-22",
+        "gold": "2027-01-22",
+        "ok": true
+      },
+      "discharge_date": {
+        "pred": "2027-01-22",
+        "gold": "2027-01-22",
+        "ok": true
+      },
+      "diagnosis": {
+        "pred": "Cataract, left eye",
+        "gold": "Cataract, left eye",
+        "ok": true
+      },
+      "total_billed": {
+        "pred": 33500.0,
+        "gold": 33500,
+        "ok": true
+      },
+      "decision": "query",
+      "decision_ok": false,
+      "payable": 0.0,
+      "payable_error": 0.0,
+      "flags_expected": [],
+      "flags_got": [
+        "impossible_dates"
+      ],
+      "gold_claim_type": "daycare",
+      "claim_type": "inpatient"
+    }
+  ]
+}
