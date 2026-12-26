@@ -2,6 +2,8 @@
 
 The copilot reads a health claim's documents (scanned PDFs, phone photos, handwriting), applies the policy wording with a deterministic rules engine and clause citations, and raises fraud signals. It gives an officer a recommendation they can check line by line against the source pages. The officer's decision is pushed to Starr's legacy SOAP core with session handling, retries and idempotency.
 
+**Live:** https://starr-claims-copilot-949x.onrender.com (log in as `officer1` / `starr-demo`). It runs on free tiers: Render (one Docker service) and Neon (Postgres). A free external monitor pings `/api/ping` every 10 minutes so the service does not sleep. If the monitor ever misses, the first request can take about a minute to wake the service. On the free 0.1 CPU, a new claim takes about 2–3 minutes to process (OCR is CPU-bound); locally it takes about 20–40 s. Health: [/api/health](https://starr-claims-copilot-949x.onrender.com/api/health).
+
 - **Architecture, data model and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Discovery, pilot plan, metrics, risks, data residency (M1):** [docs/DISCOVERY_AND_ROLLOUT.md](docs/DISCOVERY_AND_ROLLOUT.md)
 - **Changes, including the mid-week change request (M7):** [CHANGELOG.md](CHANGELOG.md)
@@ -130,6 +132,15 @@ cp backend/.env.example backend/.env     # fill GROQ_API_KEY / GEMINI_API_KEY an
 docker compose up -d --build             # http://localhost:8080
 docker compose exec api python -m scripts.fetch_dataset && docker compose exec api python -m scripts.seed
 ```
+
+### Hosted deployment (Render + Neon)
+
+The root [Dockerfile](Dockerfile) builds the React app and serves it from the API, so there is one container and one URL. [render.yaml](render.yaml) is the Render Blueprint: free web service in Singapore, health check on `/api/ping`, `WORKER_CONCURRENCY=1` for the 512 MB plan. Measured under a 512 MB limit, it uses 96 MB idle and 174 MB at peak while processing a claim. Secrets (`DATABASE_URL`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `CORE_PASSWORD`) are entered in the Render dashboard, never committed. Postgres is on Neon, because Render's free Postgres expires after 30 days. The processed local database was copied over with `pg_dump` / `pg_restore`, so the demo queue did not cost LLM quota to rebuild.
+
+**Staying awake on free tiers.** Render's free service sleeps after 15 minutes without traffic, so a free cron monitor calls `/api/ping` every 10 minutes. If the worker kept polling the jobs table every second, Neon would never suspend, and that would use about 186 of its 100 free compute-hours a month. So the in-process worker has an **idle mode**:
+- After `IDLE_AFTER_S` (600 s) with no requests other than `/api/ping`, it polls every `IDLE_POLL_S` (1800 s), pauses the core reconcile job and closes its database connections.
+- Any real request (the workbench, an upload, the test hook) wakes it at once.
+- `/api/ping` touches neither the database nor the idle timer. It is also Render's health check.
 
 ## Configuration
 

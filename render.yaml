@@ -8,7 +8,8 @@ services:
     region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /api/health
+    # /api/ping needs no database: Render's frequent health checks must not keep Neon awake
+    healthCheckPath: /api/ping
     autoDeploy: true
     envVars:
       - key: DATABASE_URL

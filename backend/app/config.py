@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     worker_concurrency: int = 3
     job_max_attempts: int = 4
     job_lock_timeout_s: int = 300  # a job locked longer than this is considered abandoned
+    # Idle mode (in-process worker only): after this long with no HTTP traffic (other than /api/ping) the
+    # worker polls the jobs table every idle_poll_s instead of every second and closes its DB connections,
+    # so a serverless Postgres (Neon) can suspend. Any request wakes it at once. 0 = never idle.
+    idle_after_s: int = 600
+    idle_poll_s: int = 1800
 
     # --- test hook (brief: "enable it with an env flag") ---
     eval_hook_enabled: bool = False

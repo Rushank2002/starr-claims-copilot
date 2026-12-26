@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.1] — 2026-12-27 — Hosting: always-on on free tiers
+
+**Why:** On the free Render plan, the service sleeps after 15 minutes idle. The first visit then returned a 502 for up to a minute while it woke up. Keeping it awake with a ping would have kept Neon (serverless Postgres) awake too, because the worker polls every second. That would use about 186 compute-hours a month against Neon's free 100.
+
+**What changed**
+- **`GET /api/ping`**: a keep-alive endpoint that needs no database. It is now the Render health check (`render.yaml`), and an external free monitor calls it every 10 minutes.
+- **Worker idle mode** (`app/worker.py`):
+  - After `IDLE_AFTER_S` (600 s) with no requests other than the ping, the in-process worker polls the queue every `IDLE_POLL_S` (1800 s) instead of every second.
+  - It pauses the core reconcile job and closes its database connections, so Neon can suspend.
+  - Any other request wakes it at once.
+  - A queue that still has jobs is drained without waiting.
+  - A standalone worker (`python -m app.worker`) never goes idle.
+- 3 new tests (`tests/test_idle.py`). No change to claims, rules or the test hook.
+
 ## [1.2.0] — 2026-12-25 — M7 change request from Starr Health
 
 **Why:** Starr Health approved two changes for its new policy year, for claims admitted on or after 1 Jan 2027. Claims admitted before that keep the old rules.

@@ -22,6 +22,26 @@ log = logging.getLogger("worker")
 Handler = Callable[[dict, bool], None]  # (payload, is_last_attempt)
 HANDLERS: dict[str, Handler] = {}
 
+# ---------------------------------------------------------------------------------------- idle mode
+# The in-process worker knows when the app is in use (every HTTP request except /api/ping calls touch()).
+# When nobody has used it for IDLE_AFTER_S it stops polling the database every second, so a serverless
+# Postgres can suspend; a keep-alive ping on /api/ping keeps the web service awake without touching the DB.
+# A standalone worker (python -m app.worker) sees no HTTP traffic, so it is never idle.
+_last_activity = time.monotonic()
+_idle_aware = False
+
+
+def touch() -> None:
+    global _last_activity
+    _last_activity = time.monotonic()
+
+
+def is_idle(now: float | None = None) -> bool:
+    after = get_settings().idle_after_s
+    if not _idle_aware or after <= 0:
+        return False
+    return (now if now is not None else time.monotonic()) - _last_activity > after
+
 
 def handler(kind: str):
     def deco(fn: Handler) -> Handler:
@@ -74,21 +94,42 @@ def run_one(worker_id: str) -> bool:
 
 
 def _loop(worker_id: str, stop: threading.Event) -> None:
+    last_poll, draining = 0.0, False
     while not stop.is_set():
+        # Idle: skip the DB until the next idle poll, unless a request arrives (is_idle turns False at once).
+        # While jobs keep coming out of the queue (draining), keep going regardless.
+        if not draining and is_idle() and time.monotonic() - last_poll < get_settings().idle_poll_s:
+            stop.wait(1.0)
+            continue
+        last_poll = time.monotonic()
         try:
-            if not run_one(worker_id):
+            draining = run_one(worker_id)
+            if not draining:
                 stop.wait(1.0)
         except Exception:  # noqa: BLE001 - DB blip; keep the worker alive
+            draining = False
             log.exception("worker loop error")
             stop.wait(3.0)
 
 
 def _scheduler(stop: threading.Event) -> None:
-    """Enqueue the periodic core reconcile job."""
+    """Enqueue the periodic core reconcile job (not while idle), and release DB connections on going idle."""
     every = get_settings().core_auto_reconcile_s
-    if every <= 0:
-        return
-    while not stop.wait(every):
+    last, was_idle = time.monotonic(), False
+    while not stop.wait(5.0):
+        idle = is_idle()
+        if idle and not was_idle:
+            from app.db import engine
+
+            engine.dispose()  # close pooled connections so the database can suspend
+            log.info("idle: no requests for %ss; polling every %ss", get_settings().idle_after_s,
+                     get_settings().idle_poll_s)
+        elif was_idle and not idle:
+            log.info("active again")
+        was_idle = idle
+        if every <= 0 or idle or time.monotonic() - last < every:
+            continue
+        last = time.monotonic()
         try:
             with session_scope() as db:
                 if jobqueue.pending_count(db, "core_reconcile") == 0:
@@ -102,7 +143,10 @@ _stop = threading.Event()
 
 
 def start_background(concurrency: int | None = None) -> None:
+    global _idle_aware
     _register_handlers()
+    _idle_aware = True  # in the API process: HTTP requests mark activity
+    touch()
     n = concurrency or get_settings().worker_concurrency
     base = f"{socket.gethostname()}-{os.getpid()}"
     for i in range(n):

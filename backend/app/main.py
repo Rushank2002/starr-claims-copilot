@@ -43,6 +43,20 @@ for r in (auth_routes.router, claims.router, chat.router, eval_hook.router, metr
     app.include_router(r)
 
 
+@app.middleware("http")
+async def mark_activity(request, call_next):
+    # Every request except the keep-alive ping counts as use: it wakes the worker from idle mode.
+    if request.url.path != "/api/ping":
+        worker.touch()
+    return await call_next(request)
+
+
+@app.get("/api/ping")
+def ping():
+    """Keep-alive and platform health check. Touches neither the database nor the idle timer."""
+    return {"ok": True, "idle": worker.is_idle()}
+
+
 @app.get("/api/health")
 def health():
     db_ok = True
