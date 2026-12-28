@@ -25,9 +25,9 @@ from app.models import Claim, Document, Page
 from app.pipeline import consolidate as cons
 from app.pipeline import extract, intake, llm, ocr
 from app.pipeline.render import render
-from app.rules import classify, engine
+from app.rules import classify, engine, reapply, rulebook
 from app.rules import network as net
-from app.rules.policies import PLANS, plan_code
+from app.rules.policies import plan_code
 from app.worker import handler
 
 log = logging.getLogger("pipeline")
@@ -331,6 +331,7 @@ def _run_once(claim_pk: str, last_attempt: bool, urls: list[str], verified: bool
 
         adjud = None
         res = None
+        book = rulebook.load(db)  # the rule versions in force now (built-in + published by the supervisor)
         hospital = cons.value(fields, "hospital_name")
         network, network_source = net.resolve(db, claim.network, hospital)
         daycare_text = any((p.extraction or {}).get("day_care") for p in claim.pages
@@ -356,7 +357,7 @@ def _run_once(claim_pk: str, last_attempt: bool, urls: list[str], verified: bool
                 daycare_text=daycare_text,
                 ruleset=s.ruleset_override or None,
             )
-            res = engine.adjudicate(inp)
+            res = engine.adjudicate(inp, book)
             res.params.update({"network_source": network_source, "hospital": hospital})
             claim.claim_type = res.claim_type
         _timing(timings, "adjudicate_ms", t0)
@@ -374,26 +375,9 @@ def _run_once(claim_pk: str, last_attempt: bool, urls: list[str], verified: bool
             decision, reasons = engine.decide(res, flags, blockers, s.approve_tolerance_pct)
             for f in flags:
                 res.cite("7.4")
-            adjud = {
-                "plan": code,
-                "plan_name": PLANS[code]["name"],
-                "eligible": res.eligible,
-                "reject_reasons": res.reject_reasons,
-                "lines": res.lines,
-                "steps": res.steps,
-                "billed": float(res.billed),
-                "payable": float(res.payable),
-                "citations": engine.citation_texts(code, res.citations),
-                "notes": res.notes,
-                "params": res.params,
-                "condition": cond,
-                "condition_llm": cond_llm,
-                "decision": decision,
-                "reasons": reasons,
-                "blockers": blockers + [b for b in res.blockers if b not in blockers],
-                "ruleset": res.ruleset,
-                "claim_type": res.claim_type,
-            }
+            adjud = reapply.adjudication_record(code, res, flags=flags, blockers=blockers, decision=decision,
+                                                reasons=reasons, cond=cond, cond_llm=cond_llm, items=items,
+                                                daycare_text=daycare_text, book=book)
             payable = float(res.payable)
         else:
             decision, payable = "query", 0.0

@@ -60,12 +60,15 @@ def app_client(monkeypatch, tmp_path):
     import app.routers.metrics
     import app.routers.auth_routes
     import app.routers.chat
+    import app.routers.rules
+    import app.rules.rulebook
+    import app.rules.reapply
     import app.auth
     import app.main
 
-    for m in (app.models, app.jobqueue, app.worker, app.core.tasks, app.pipeline.orchestrator, app.auth,
-              app.routers.claims, app.routers.eval_hook, app.routers.metrics, app.routers.auth_routes,
-              app.routers.chat, app.main):
+    for m in (app.models, app.jobqueue, app.worker, app.core.tasks, app.rules.rulebook, app.rules.reapply,
+              app.pipeline.orchestrator, app.auth, app.routers.claims, app.routers.eval_hook, app.routers.metrics,
+              app.routers.auth_routes, app.routers.chat, app.routers.rules, app.main):
         importlib.reload(m)
 
     by_label = {"BILL": BILL, "DISCHARGE": DISCHARGE, "ID": ID}

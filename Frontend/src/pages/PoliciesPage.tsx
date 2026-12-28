@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api'
 
 interface Plan {
@@ -25,7 +26,8 @@ export default function PoliciesPage() {
       {p && (
         <div className="grid2">
           <div className="card">
-            <h3>Rules the engine applies</h3>
+            <h3>Contracted rules (built-in versions)</h3>
+            <p className="muted tiny">Changes published by the supervisor, and which claims they apply to, are on <Link to="/rules">Rule versions</Link>.</p>
             <table className="kv"><tbody>
               <tr><th>Room rent limit (4.1)</th><td>{p.room_limit.basis === 'pct_of_si' ? `${p.room_limit.normal}% of SI / day (ICU ${p.room_limit.icu}%)` : `₹${p.room_limit.normal.toLocaleString('en-IN')} / day (ICU ₹${p.room_limit.icu.toLocaleString('en-IN')})`}</td></tr>
               <tr><th>Proportionate deduction (4.2)</th><td>nursing, doctor, surgeon, anaesthetist, OT follow the room proportion</td></tr>

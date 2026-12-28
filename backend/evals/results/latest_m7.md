@@ -1,4 +1,4 @@
-# Eval run: [m7] full 2026-12-25 06:05Z
+# Eval run: [m7] rule-versions-check
 
 Claims: 8
 
@@ -27,15 +27,15 @@ Claims: 8
 
 | Step | p50 | p90 |
 |---|---|---|
-| adjudicate | 16.0 | 16.0 |
+| adjudicate | 32.0 | 48.0 |
 | classify | 0.0 | 0.0 |
-| consolidate | 79.0 | 125.0 |
-| core_policy | 0.0 | 16.0 |
+| consolidate | 141.0 | 187.0 |
+| core_policy | 46.0 | 7172.0 |
 | extract | 0.0 | 0.0 |
-| fraud | 172.0 | 203.0 |
+| fraud | 250.0 | 312.0 |
 | ocr | 2188.0 | 2296.0 |
-| render | 312.0 | 985.0 |
-| total | 1766.0 | 2297.0 |
+| render | 390.0 | 1017.0 |
+| total | 2781.0 | 8234.0 |
 
 ## Per claim
 

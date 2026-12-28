@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0] — 2026-12-28 — Rule changes from the workbench
+
+**Why:** A rule change (a new co-pay, a higher sub-limit) needed a code change and a redeploy. The insurer's claims head should be able to make it from the workbench, see its effect before it goes live, and undo it, without anyone editing code.
+
+**What changed**
+- **Rule versions in the database** (`rule_versions`, `app/rules/rulebook.py`). Each version is a full set of the numbers the engine applies: room and ICU limits, cataract sub-limit, age co-pay, non-network co-pay, co-pay cap, waiting periods, day-care rules. The two contracted versions are seeded from `rules/policies.py` on every start and cannot be retired.
+- **The engine takes the rule book as input** instead of reading constants. The version is still chosen by admission date: the latest one starting on or before it. For the same start date, the later publication wins.
+- **Supervisor-only changes.** `require_supervisor` now guards every write: create a draft, edit, publish, retire, delete. Officers can read versions and previews.
+- **Preview and publish run the same code** (`app/rules/reapply.py`). It re-adjudicates open claims from what is stored (fields, policy snapshot, classified lines, network value, blockers found before the rules), with no OCR, LLM or core call. Claims with a final decision never change. Every re-applied claim gets a `rules_reapplied` audit event with before and after, and cites the version with its changes, reason and publisher.
+- **Rule versions page** in the workbench: drafts, editor, impact table, publish and retire.
+- Adjudications now also store the classified lines, the blockers found before the rules and the day-care wording, so re-applying needs no re-reading.
+- `scripts/check_rule_replay.py`: a read-only check that re-applying the current rules reproduces every stored claim.
+
+**Checks:**
+- 48 tests pass (5 new in `tests/test_rule_versions.py`).
+- Gold-20 and M7 sets are unchanged: decision accuracy 1.0, payable exact 1.0.
+- Replay is unchanged on the live database: 91 claims. Three claims processed before 1.2.0 show the per-line rounding added since then; their decision and payable are the same.
+
 ## [1.2.1] — 2026-12-27 — Hosting: always-on on free tiers
 
 **Why:** On the free Render plan, the service sleeps after 15 minutes idle. The first visit then returned a 502 for up to a minute while it woke up. Keeping it awake with a ping would have kept Neon (serverless Postgres) awake too, because the worker polls every second. That would use about 186 compute-hours a month against Neon's free 100.

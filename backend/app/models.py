@@ -4,11 +4,12 @@ Files and page images are stored in Postgres (bytea) so the deployment is statel
 claim data sits in one India-region database (data residency: one place to secure and back up).
 """
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from sqlalchemy import (
     JSON,
     Boolean,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -190,6 +191,31 @@ class PolicyCache(Base):
     policy_number: Mapped[str] = mapped_column(String(64), primary_key=True)
     data: Mapped[dict] = mapped_column(JSONType)
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RuleVersion(Base):
+    """A version of the numbers the engine applies (room limits, sub-limits, co-pays, waiting periods).
+
+    Chosen per claim by ADMISSION date: the active version with the latest start date on or before it.
+    Built-in versions are seeded from app/rules/policies.py. The supervisor creates drafts, previews their
+    effect on open claims and publishes them; a published version is never edited, only retired."""
+
+    __tablename__ = "rule_versions"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)  # 2026-v1, 2027-01, 2027-01-v2 ...
+    label: Mapped[str] = mapped_column(String(200))
+    effective_from: Mapped[date | None] = mapped_column(Date, nullable=True)  # None = base version
+    status: Mapped[str] = mapped_column(String(16), default="draft", index=True)  # draft | active | retired
+    builtin: Mapped[bool] = mapped_column(Boolean, default=False)
+    rules: Mapped[dict] = mapped_column(JSONType)  # the numbers, see policies.builtin_book()
+    based_on: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    changes: Mapped[list | None] = mapped_column(JSONType, nullable=True)  # human-readable diff vs based_on
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    published_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    retired_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Hospital(Base):

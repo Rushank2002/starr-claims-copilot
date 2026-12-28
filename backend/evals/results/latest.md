@@ -1,4 +1,4 @@
-# Eval run: [gold20] rescore 2026-12-25 06:05Z
+# Eval run: [gold20] rule-versions-check
 
 Claims: 20
 
@@ -10,7 +10,7 @@ Claims: 20
 | Payable MAE (Rs) | 0.0 |
 | Field F1 (micro) | 0.99 |
 | Fraud flag precision / recall | 1.0 / 1.0 |
-| Cost per claim (Rs, avg) | 0.0134 |
+| Cost per claim (Rs, avg) | 0.0143 |
 
 ## Field F1
 
@@ -26,15 +26,15 @@ Claims: 20
 
 | Step | p50 | p90 |
 |---|---|---|
-| adjudicate | 62.0 | 79.0 |
+| adjudicate | 78.0 | 95.0 |
 | classify | 0.0 | 15.0 |
-| consolidate | 1047.0 | 1357.0 |
-| core_policy | 14985.0 | 24922.0 |
+| consolidate | 1110.0 | 1435.0 |
+| core_policy | 29655.0 | 37452.0 |
 | extract | 10313.0 | 37671.0 |
-| fraud | 251.0 | 654.0 |
+| fraud | 265.0 | 654.0 |
 | ocr | 3110.0 | 4562.0 |
-| render | 1344.0 | 5030.0 |
-| total | 39032.0 | 51561.0 |
+| render | 1375.0 | 5139.0 |
+| total | 54377.0 | 65186.0 |
 | verify | 22516.0 | 89110.0 |
 
 ## Per claim

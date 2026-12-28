@@ -8,6 +8,7 @@ import Login from './pages/Login'
 import MetricsPage from './pages/MetricsPage'
 import PoliciesPage from './pages/PoliciesPage'
 import Queue from './pages/Queue'
+import RulesPage from './pages/RulesPage'
 import Upload from './pages/Upload'
 
 function loadUser(): User | null {
@@ -51,6 +52,7 @@ export default function App() {
           <NavLink to="/upload">New claim</NavLink>
           <NavLink to="/metrics">Metrics &amp; evals</NavLink>
           <NavLink to="/audit">Audit trail</NavLink>
+          <NavLink to="/rules">Rule versions</NavLink>
           <NavLink to="/policies">Policy wordings</NavLink>
         </nav>
         <div className="sidebar-foot">
@@ -67,6 +69,7 @@ export default function App() {
           <Route path="/metrics" element={<MetricsPage />} />
           <Route path="/audit" element={<AuditPage />} />
           <Route path="/policies" element={<PoliciesPage />} />
+          <Route path="/rules" element={<RulesPage />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>

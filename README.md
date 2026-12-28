@@ -53,7 +53,7 @@ All 60 claims in the pack: 274 distinct pages, **77% read by Tesseract alone** (
 | Username | Password | Role |
 |---|---|---|
 | `officer1` … `officer5` | `starr-demo` | Claims officer (pilot group of 5) |
-| `supervisor` | `starr-demo` | Claims head |
+| `supervisor` | `starr-demo` | Claims head: the only login that can create, publish and retire rule versions |
 
 ## Feature status
 
@@ -66,11 +66,28 @@ All 60 claims in the pack: 274 distinct pages, **77% read by Tesseract alone** (
 | M5 | Queue, claim view with field → source page highlights, approve/override with reason (logged), turnaround metrics | Done | Frontend |
 | M6 | SOAP adapter: sessions, retries, idempotency, push + reconcile | Done | `core/` |
 | M7 | Change request: day-care claim type, 15% non-network co-pay (cap 30%), rules versioned by admission date (cut-off 1 Jan 2027) | Done (v1.2.0, 25 Dec) | `rules/policies.py` (rulesets), `rules/engine.py`, `rules/network.py`, `tests/test_m7.py`, `evals/m7/`, CHANGELOG.md |
+| Extra | Rule changes from the workbench: the supervisor edits the numbers as a new version from a start date, previews which open claims change, publishes; officers read only | Done (v1.3.0, 28 Dec) | `rules/rulebook.py`, `rules/reapply.py`, `routers/rules.py`, Rule versions page, `tests/test_rule_versions.py` |
 | G1 | Reproducible evals: field F1, payable error, decision accuracy, ₹/claim, latency/step | Done | `evals/` |
 | G2 | Audit trail of every automated and human decision | Done | `audit_log`, Audit page |
 | Bonus | Handwritten Hindi documents | Any page with Devanagari text is always sent to the vision LLM (prompted for Hindi and handwriting); Tesseract `hin` is installed in the Docker image | `pipeline/extract.py` |
 | Bonus | Officer chat grounded on one claim | Done (cites pages and clauses; flags ungrounded answers) | `routers/chat.py`, Chat tab |
 | Bonus | Docker Compose on-prem install | Done | `docker-compose.yml` |
+
+## Changing the rules (supervisor)
+
+Sign in as `supervisor` and open **Rule versions**.
+
+1. **Create draft**: pick the first admission date it applies to and give a reason. The draft is a copy of the version in force on that date.
+2. **Edit** the numbers: room-rent and ICU limits, cataract sub-limit, age co-pay and its age, non-network co-pay, total co-pay cap, waiting periods, day-care rules. Saving lists what changed, in words (`Starr Senior Care age co-pay 20% -> 25%`).
+3. **Preview impact**: every open claim whose version would change, with its decision and payable before and after. Nothing is written.
+4. **Publish**: those claims are re-adjudicated at once from what was already read (no OCR, no LLM, no core call). Each claim cites the version and its reason, and each change is in the audit trail. Claims with a final decision never change. New claims pick the version by admission date.
+5. **Retire** to undo: its claims go back to the version before it. A published version is never edited.
+
+The two contracted versions (`2026-v1`, `2027-01`) stay in `rules/policies.py`, under code review, and cannot be retired. Officers see every version but cannot change one; the API enforces it (`403`).
+
+Example: a draft from 1 Jan 2027 with the Senior co-pay at 25% and the cap at 40% moves M7C05 (Senior, non-network) from ₹35,000 (20% + 15%, capped at 30%) to ₹30,000 (25% + 15% = 40%). Retiring it puts it back to ₹35,000.
+
+`python -m scripts.check_rule_replay` re-applies the current rules to every stored claim, read-only, and reports any claim that would move. Run it before deploying an engine change.
 
 ## Test hook (automated tests)
 

@@ -14,7 +14,8 @@ from app.auth import seed_users
 from app.config import get_settings
 from app.db import SessionLocal, engine, init_db
 from app.pipeline import llm, ocr
-from app.routers import auth_routes, chat, claims, eval_hook, metrics
+from app.rules import rulebook
+from app.routers import auth_routes, chat, claims, eval_hook, metrics, rules
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 settings = get_settings()
@@ -23,6 +24,8 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    with SessionLocal() as db:
+        rulebook.seed(db)  # built-in rule versions, refreshed from app/rules/policies.py
     if settings.seed_users:
         with SessionLocal() as db:
             seed_users(db)
@@ -39,7 +42,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for r in (auth_routes.router, claims.router, chat.router, eval_hook.router, metrics.router):
+for r in (auth_routes.router, claims.router, chat.router, eval_hook.router, metrics.router, rules.router):
     app.include_router(r)
 
 

@@ -85,12 +85,59 @@ ENDORSEMENTS = {
 }
 
 
-def ruleset_for(admission: date | None) -> str:
-    """Pick the rule version by admission date. Unknown admission -> the legacy rules (the claim is
-    already blocked for the missing date, and the officer sees which version was applied)."""
-    if admission and admission >= RULESETS[RULESET_2027]["effective_from"]:
-        return RULESET_2027
-    return RULESET_LEGACY
+# ---------------------------------------------------------------------------------------------
+# Rule book: every number the engine applies, one full snapshot per version. The two versions above
+# are built in (the contracted wording and the M7 endorsements). The claims supervisor can publish
+# further versions from the workbench (app/rules/rulebook.py stores them in the database); the
+# engine takes the book as input, so it never reads constants for these numbers directly.
+
+def _plan_numbers(p: dict) -> dict:
+    return {
+        "room_limit": dict(p["room_limit"]),
+        "cataract_sublimit": p["cataract_sublimit"],
+        "copay": dict(p["copay"]) if p["copay"] else None,
+    }
+
+
+def builtin_book() -> dict[str, dict]:
+    return {
+        vid: {
+            "id": vid,
+            "label": rs["label"],
+            "effective_from": rs["effective_from"],
+            "builtin": True,
+            "daycare": rs["daycare"],
+            "non_network_copay_pct": rs["non_network_copay_pct"],
+            "copay_cap_pct": rs["copay_cap_pct"],
+            "initial_waiting_days": COMMON["initial_waiting_days"],
+            "specific_waiting_months": COMMON["specific_waiting_months"],
+            "plans": {code: _plan_numbers(p) for code, p in PLANS.items()},
+            "changes": [],
+            "note": None,
+        }
+        for vid, rs in RULESETS.items()
+    }
+
+
+BUILTIN_BOOK = builtin_book()
+
+
+def ruleset_for(admission: date | None, book: dict[str, dict] | None = None) -> str:
+    """Pick the rule version by admission date: the version with the latest start date on or before the
+    admission. Unknown admission -> the base version (the claim is already blocked for the missing date,
+    and the officer sees which version was applied)."""
+    book = book or BUILTIN_BOOK
+    base = next((vid for vid, v in book.items() if v["effective_from"] is None), RULESET_LEGACY)
+    best, best_key = base, None
+    if admission:
+        for vid, v in book.items():
+            ef = v["effective_from"]
+            if ef is None or ef > admission:
+                continue
+            key = (ef, v.get("published_at") or "")  # same start date: the later publication wins
+            if best_key is None or key > best_key:
+                best, best_key = vid, key
+    return best
 
 
 PLAN_ALIASES = {
@@ -130,9 +177,21 @@ def clauses(wording: str) -> dict[str, str]:
     return out
 
 
-def clause_text(plan: str, clause: str) -> str | None:
+def version_text(v: dict) -> str:
+    """A published rule version cited like a clause: what changed, from when, and who approved it."""
+    start = v["effective_from"].isoformat() if v.get("effective_from") else "the start of cover"
+    who = f" Published by {v['published_by']}" + (f" on {v['published_at'][:10]}" if v.get("published_at") else "") + "." \
+        if v.get("published_by") else ""
+    changes = "; ".join(v.get("changes") or []) or "no change to the numbers"
+    note = f" Reason: {v['note']}" if v.get("note") else ""
+    return f"Rule version {v['id']} for admissions from {start}: {changes}.{who}{note}"
+
+
+def clause_text(plan: str, clause: str, book: dict[str, dict] | None = None) -> str | None:
     if clause in ENDORSEMENTS:
         return ENDORSEMENTS[clause]
+    if book and clause in book:
+        return version_text(book[clause])
     p = PLANS.get(plan)
     return clauses(p["wording"]).get(clause) if p else None
 

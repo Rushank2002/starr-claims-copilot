@@ -11,7 +11,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
-from app.rules.policies import COMMON, PLANS, RULESETS, clause_text, ruleset_for
+import re
+
+from app.rules.policies import BUILTIN_BOOK, COMMON, clause_text, ruleset_for
 
 D0 = Decimal("0")
 PAISE = Decimal("0.01")
@@ -96,8 +98,8 @@ class Result:
             self.citations.append(clause)
 
 
-def room_limit_per_day(plan: str, room_type: str, si: Decimal) -> Decimal:
-    rl = PLANS[plan]["room_limit"]
+def room_limit_per_day(plan: str, room_type: str, si: Decimal, numbers: dict | None = None) -> Decimal:
+    rl = (numbers or BUILTIN_BOOK[next(iter(BUILTIN_BOOK))]["plans"][plan])["room_limit"]
     key = "icu" if room_type == "icu" else "normal"
     if rl["basis"] == "pct_of_si":
         return money(si * Decimal(str(rl[key])) / 100)
@@ -107,15 +109,19 @@ def room_limit_per_day(plan: str, room_type: str, si: Decimal) -> Decimal:
 CLAIM_TYPE_LABEL = {"inpatient": "Inpatient", "daycare": "Day-care"}
 
 
-def adjudicate(inp: Inputs) -> Result:
-    plan = PLANS[inp.plan]
+def adjudicate(inp: Inputs, book: dict[str, dict] | None = None) -> Result:
+    """book: the rule versions in force (app/rules/rulebook.py); None = the built-in versions."""
+    book = book or BUILTIN_BOOK
     r = Result()
     r.billed = money(inp.total_billed if inp.total_billed is not None else sum(money(i["amount"]) for i in inp.line_items))
     adm = inp.admission
 
     # ---------------------------------------------------------------- rule version + claim type (M7)
-    r.ruleset = inp.ruleset or ruleset_for(adm)
-    rules = RULESETS[r.ruleset]
+    r.ruleset = inp.ruleset if inp.ruleset in book else ruleset_for(adm, book)
+    rules = book[r.ruleset]
+    plan = rules["plans"][inp.plan]  # this version's numbers for the member's plan
+    if not rules.get("builtin"):
+        r.cite(r.ruleset)  # a version published from the workbench is cited like an endorsement
     same_day = bool(adm and inp.discharge and adm == inp.discharge)
     if rules["daycare"] and (inp.daycare_text or same_day):
         r.claim_type = "daycare"
@@ -132,22 +138,22 @@ def adjudicate(inp: Inputs) -> Result:
         r.eligible = False
         r.reject_reasons.append({"clause": "5.2", "reason": "Treatment falls under a permanent exclusion (clause 5.2)."})
     if inp.first_policy_start and adm:
-        initial_end = inp.first_policy_start.toordinal() + COMMON["initial_waiting_days"]
+        initial_end = inp.first_policy_start.toordinal() + rules["initial_waiting_days"]
         if adm.toordinal() < initial_end and not inp.condition.get("accident"):
             r.eligible = False
             r.reject_reasons.append({
                 "clause": "3.1",
-                "reason": f"Admission on {adm} is within {COMMON['initial_waiting_days']} days of the first policy "
+                "reason": f"Admission on {adm} is within {rules['initial_waiting_days']} days of the first policy "
                           f"start date {inp.first_policy_start} and the illness is not an accident (clause 3.1).",
             })
         sc = inp.condition.get("specific_condition")
         if sc:
-            eligible_from = add_months(inp.first_policy_start, COMMON["specific_waiting_months"])
+            eligible_from = add_months(inp.first_policy_start, rules["specific_waiting_months"])
             if adm < eligible_from:
                 r.eligible = False
                 r.reject_reasons.append({
                     "clause": "3.2",
-                    "reason": f"{sc.title()} is payable only after {COMMON['specific_waiting_months']} months of "
+                    "reason": f"{sc.title()} is payable only after {rules['specific_waiting_months']} months of "
                               f"continuous cover (eligible from {eligible_from}); admission was {adm} (clause 3.2).",
                 })
     elif not inp.first_policy_start:
@@ -173,7 +179,7 @@ def adjudicate(inp: Inputs) -> Result:
     if r.claim_type == "daycare":
         rate = None  # no room stay to cap (E1)
     if rate and rate > 0:
-        limit = room_limit_per_day(inp.plan, room_type, inp.sum_insured)
+        limit = room_limit_per_day(inp.plan, room_type, inp.sum_insured, plan)
         r.params.update({"room_type": room_type, "room_rate": float(rate), "room_limit": float(limit), "room_days": days})
         if rate > limit:
             ratio = limit / rate
@@ -317,7 +323,7 @@ def decide(res: Result, fraud_flags: list[dict], blockers: list[str], tolerance_
     return "partial", reasons
 
 
-def citation_texts(plan: str, clauses_: list[str]) -> list[dict]:
-    def key(c: str):
-        return (1, c, ()) if not c[0].isdigit() else (0, "", tuple(int(x) for x in c.split(".")))  # E1, E2 after the clauses
-    return [{"clause": c, "text": clause_text(plan, c)} for c in sorted(set(clauses_), key=key)]
+def citation_texts(plan: str, clauses_: list[str], book: dict[str, dict] | None = None) -> list[dict]:
+    def key(c: str):  # numbered clauses first, then E1, E2 and published rule versions
+        return (0, "", tuple(int(x) for x in c.split("."))) if re.fullmatch(r"\d+(\.\d+)*", c) else (1, c, ())
+    return [{"clause": c, "text": clause_text(plan, c, book)} for c in sorted(set(clauses_), key=key)]
